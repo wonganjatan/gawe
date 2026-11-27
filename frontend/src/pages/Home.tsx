@@ -101,22 +101,17 @@ function FocusTimer() {
     const [secondsLeft, setSecondsLeft] = useState(FOCUS_SECONDS)
     const [running, setRunning] = useState(false)
 
-    useEffect(() => {
-        if (!running) return
-        const id = setInterval(() => setSecondsLeft(s => s - 1), 1000)
-        return () => clearInterval(id)
-    }, [running])
+    const done = secondsLeft === 0
+    const isRunning = running && !done
 
     useEffect(() => {
-        if (secondsLeft <= 0) {
-            setRunning(false)
-            setSecondsLeft(0)
-        }
-    }, [secondsLeft])
+        if (!isRunning) return
+        const id = setInterval(() => setSecondsLeft(s => Math.max(0, s - 1)), 1000)
+        return () => clearInterval(id)
+    }, [isRunning])
 
     const minutes = String(Math.floor(secondsLeft / 60)).padStart(2, "0")
     const seconds = String(secondsLeft % 60).padStart(2, "0")
-    const done = secondsLeft === 0
 
     return (
         <div className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -140,8 +135,8 @@ function FocusTimer() {
                     disabled={done}
                     className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                    {running ? "Pause" : "Start"}
+                    {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    {isRunning ? "Pause" : "Start"}
                 </button>
                 <button
                     type="button"
