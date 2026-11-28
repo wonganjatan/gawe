@@ -20,7 +20,7 @@ export default function UserDetails() {
             }
         }
         fetchUserById(Number(id))
-    }, [])
+    }, [id])
 
     if (loading) {
         return <p>Loading...</p>
