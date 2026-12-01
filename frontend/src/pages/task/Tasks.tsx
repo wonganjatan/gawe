@@ -33,7 +33,7 @@ export default function Tasks() {
             <div className="flex items-center justify-center p-4">
                 <Link 
                     to="/tasks/new" 
-                    className="text-white border border-green-500 bg-green-500 rounded-lg px-2 hover:border-green-600 hover:bg-green-600 transition-colors duration-300">
+                    className="inline-flex items-center rounded-lg border border-green-500 bg-green-500 px-4 py-2 text-sm font-medium text-white transition-colors duration-300 hover:border-green-600 hover:bg-green-600">
                     New Task
                 </Link>
             </div>
