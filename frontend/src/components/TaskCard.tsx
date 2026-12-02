@@ -28,29 +28,40 @@ export default function TaskCard({ task }: Props) {
         }
     }
     return(
-        <div className="bg-white border border-slate-200 rounded-md p-3 flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-                <div className="flex flex-col items-start gap-2">
-                    <Link to={`/tasks/${task.id}`} className="text-sm text-slate-700 leading-snug">
-                        {task.title}
-                    </Link>
-                    <p className="text-xs text-slate-400">
-                        Due Date: {task.dueDate && new Date(task.dueDate).toLocaleDateString()}
-                    </p>
-                </div>
-                <div className="flex items-start gap-1">
-                    <p className={`border rounded-md p-1 text-white ${task.priority ? taskPriority[task.priority].style : ""}`}>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
+            <div className="mb-2 flex items-center justify-between gap-2">
+                {task.priority ? (
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${taskPriority[task.priority].style}`}>
                         {task.priority}
-                    </p>
-                    <select 
-                        value={status} 
-                        onChange={handleChange}
-                        className="border rounded-md px-1">
-                        <option value="Todo">To do</option>
-                        <option value="InProgress">In Progress</option>
-                        <option value="Done">Done</option>
-                    </select>
-                </div>
+                    </span>
+                ) : (
+                    <span />
+                )}
+                {task.dueDate && (
+                    <span className="text-xs text-slate-400">
+                        Due {new Date(task.dueDate).toLocaleDateString()}
+                    </span>
+                )}
+            </div>
+
+            <Link
+                to={`/tasks/${task.id}`}
+                className="block text-sm font-semibold leading-snug text-slate-900 transition-colors hover:text-indigo-600"
+            >
+                {task.title}
+            </Link>
+
+            <div className="mt-3 border-t border-slate-100 pt-3">
+                <select
+                    value={status}
+                    onChange={handleChange}
+                    aria-label="Task status"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                >
+                    <option value="Todo">To do</option>
+                    <option value="InProgress">In Progress</option>
+                    <option value="Done">Done</option>
+                </select>
             </div>
         </div>
     )
