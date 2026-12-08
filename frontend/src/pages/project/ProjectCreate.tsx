@@ -4,6 +4,11 @@ import { useForm } from "react-hook-form"
 import type { ProjectCreateForm } from "../../types/Project"
 import { projectsApi } from "../../api/projects"
 
+const inputClass =
+    "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700"
+const errorClass = "mt-1.5 text-xs text-red-600"
+
 export default function ProjectCreate() {
     const { loggedInUser } = useAuthContext()
     const navigate = useNavigate()
@@ -31,78 +36,124 @@ export default function ProjectCreate() {
             setError("root", { message: "Failed to create project. Please try again" })
         }
     }
+
     return (
-        <main className="flex flex-col min-h-screen w-full bg-gray-50">
-            <div className="flex flex-col items-center justify-center py-12 px-4">
-                <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-lg">
-                    <h1 className="text-2xl font-bold text-center text-gray-800 mb-6">Create Project</h1>
-                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-                        <div className="flex flex-col flex-1">
-                            <label htmlFor="name" className="text-sm font-medium text-gray-700 mb-1">Name:<span className="text-red-500">*</span></label>
-                            <input 
-                                type="text" 
-                                id="name"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
-                                {...register("name", { 
-                                    required: "Project name is required",
+        <main className="flex-1 bg-slate-50 p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-xl">
+                <header className="mb-6">
+                    <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+                        Create project
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-500">
+                        Set up a new project and choose when it starts and ends.
+                    </p>
+                </header>
+
+                <form
+                    onSubmit={handleSubmit(onSubmit)}
+                    noValidate
+                    className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                >
+                    <div>
+                        <label htmlFor="name" className={labelClass}>
+                            Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="name"
+                            className={inputClass}
+                            placeholder="Website redesign"
+                            {...register("name", {
+                                required: "Project name is required",
+                            })}
+                        />
+                        {errors.name && <p className={errorClass}>{errors.name.message}</p>}
+                    </div>
+
+                    <div>
+                        <label htmlFor="description" className={labelClass}>
+                            Description
+                        </label>
+                        <textarea
+                            id="description"
+                            rows={3}
+                            className={`${inputClass} resize-none`}
+                            placeholder="What is this project about?"
+                            {...register("description")}
+                        />
+                        {errors.description && (
+                            <p className={errorClass}>{errors.description.message}</p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label htmlFor="startDate" className={labelClass}>
+                                Start date <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="datetime-local"
+                                id="startDate"
+                                className={inputClass}
+                                {...register("startDate", {
+                                    required: "Start date is required"
                                 })}
                             />
-                            {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
+                            {errors.startDate && (
+                                <p className={errorClass}>{errors.startDate.message}</p>
+                            )}
                         </div>
-                        <div className="flex flex-col flex-1">
-                            <label htmlFor="description" className="text-sm font-medium text-gray-700 mb-1">Description:</label>
-                            <input 
-                                type="text" 
-                                id="description"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
-                                {...register("description")}
-                            />
-                            {errors.description && <p className="text-red-500 text-xs mt-1">{errors.description.message}</p>}
-                        </div>
-                        
-                        <div className="flex gap-3">
-                            <div className="flex flex-col">
-                                <label htmlFor="startDate" className="text-sm font-medium text-gray-700 mb-1">Start date:</label>
-                                <input 
-                                    type="datetime-local" 
-                                    id="startDate"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
-                                    {...register("startDate", {
-                                        required: "Start date is required"
-                                    })}/>
-                                {errors.startDate && <p className="text-red-500 text-xs mt-1">{errors.startDate.message}</p>}
-                            </div>
-                            <div className="flex flex-col">
-                                <label htmlFor="dueDate" className="text-sm font-medium text-gray-700 mb-1">Due date:</label>
-                                <input 
-                                    type="datetime-local" 
-                                    id="dueDate"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 text-sm"
-                                    {...register("dueDate", { 
-                                        required: "Due date is required",
-                                        validate: value => {
-                                            const start = getValues("startDate")
-                                            if (new Date(value) <= new Date(start)) {
-                                                return "Due date must be after than start date"
-                                            }
-                                            return true
-                                        }
-                                    })}
-                                />
-                                {errors.dueDate && <p className="text-red-500 text-xs mt-1">{errors.dueDate.message}</p>}
-                            </div>
-                        </div>
-                        {errors.root && <p className="text-red-500 text-sm text-center">{errors.root.message}</p>}
 
-                        <button 
-                            type='submit'
+                        <div>
+                            <label htmlFor="dueDate" className={labelClass}>
+                                Due date <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="datetime-local"
+                                id="dueDate"
+                                className={inputClass}
+                                {...register("dueDate", {
+                                    required: "Due date is required",
+                                    validate: value => {
+                                        const start = getValues("startDate")
+                                        if (new Date(value) <= new Date(start)) {
+                                            return "Due date must be after the start date"
+                                        }
+                                        return true
+                                    }
+                                })}
+                            />
+                            {errors.dueDate && (
+                                <p className={errorClass}>{errors.dueDate.message}</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {errors.root && (
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                        >
+                            {errors.root.message}
+                        </p>
+                    )}
+
+                    <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
+                        <Link
+                            to="/projects"
+                            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50"
+                        >
+                            Cancel
+                        </Link>
+                        <button
+                            type="submit"
                             disabled={isSubmitting}
-                            className='w-full bg-blue-500 hover:bg-blue-600 cursor-pointer transition-colors text-white font-semibold py-2 rounded-lg mt-2'>
-                            {isSubmitting ? "Creating..." : "Create"}
+                            className="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isSubmitting ? "Creating..." : "Create project"}
                         </button>
-                        <Link to="/" className="w-full flex justify-center border border-blue-500 rounded-xl hover:bg-gray-200 px-2 py-1 transition-colors duration-300">Cancel</Link>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
         </main>
     )
