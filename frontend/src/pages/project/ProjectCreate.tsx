@@ -33,6 +33,7 @@ export default function ProjectCreate() {
             await projectsApi.create(payload)
             navigate("/")
         } catch (error) {
+            console.error(error)
             setError("root", { message: "Failed to create project. Please try again" })
         }
     }
