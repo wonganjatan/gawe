@@ -36,7 +36,7 @@ export default function ProjectDetails() {
             }
         }
         fetchProjectById(Number(id))
-    }, [])
+    }, [id])
 
     if (loading) {
         return <p>Loading...</p>
