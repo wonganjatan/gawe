@@ -35,7 +35,7 @@ export default function ProjectUpdate() {
         }
 
         fetchProject()
-    }, [])
+    }, [id, reset])
 
     const onSubmit = async (data: ProjectUpdateForm) => {
         try {
