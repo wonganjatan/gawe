@@ -2,7 +2,6 @@ import { Link, useNavigate } from "react-router-dom"
 import { useAuthContext } from "../../context/AuthContext"
 import type { TaskCreateForm } from "../../types/Task"
 import { useForm } from "react-hook-form"
-import axios from "axios"
 import { tasksApi } from "../../api/tasks"
 
 export default function TaskCreate() {
@@ -26,6 +25,7 @@ export default function TaskCreate() {
             await tasksApi.create(payload)
             navigate("/")
         } catch (error) {
+            console.error(error)
             setError("root", { message: "Failed to create task. Please try again" })
         }
     }
