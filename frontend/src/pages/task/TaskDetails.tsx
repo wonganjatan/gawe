@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import type { TaskResponse } from "../../types/Task";
 import { useEffect, useState } from "react";
 import { tasksApi } from "../../api/tasks";
@@ -40,7 +40,7 @@ export default function TaskDetails() {
             }
         }
         fetchTaskById(Number(id))
-    }, [])
+    }, [id])
 
     if (loading) {
         return <p>Loading...</p>
