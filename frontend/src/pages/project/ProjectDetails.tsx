@@ -1,21 +1,21 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
-import type { ProjectResponse } from "../../types/Project";
-import { useEffect, useState } from "react";
-import { projectsApi } from "../../api/projects";
-import TaskCard from "../../components/TaskCard";
-import { Pencil, Trash2 } from "lucide-react";
-import type { TaskResponse } from "../../types/Task";
+import { Link, useNavigate, useParams } from "react-router-dom"
+import type { ProjectResponse } from "../../types/Project"
+import { useEffect, useState } from "react"
+import { projectsApi } from "../../api/projects"
+import TaskCard from "../../components/TaskCard"
+import { Pencil, Trash2 } from "lucide-react"
+import type { TaskResponse } from "../../types/Task"
 
 const projectStatus: Record<ProjectResponse["status"], { style: string; label: string }> = {
-    Planning: { style: "bg-slate-400 text-white", label: "Planning"},
+    Planning: { style: "bg-slate-400 text-white", label: "Planning" },
     InProgress: { style: "bg-blue-500 text-white", label: "In Progress" },
     Completed: { style: "bg-emerald-500 text-white", label: "Completed" }
 }
 
-const backlog: Record<TaskResponse["status"], { style: string; label: string }> ={
-    Todo: { style: "bg-slate-400", label: "To do"},
-    InProgress: { style: "bg-blue-500 text-white", label: "In Progress"},
-    Done: { style: "bg-emerald-500 text-white", label: "Done"}
+const backlog: Record<TaskResponse["status"], { style: string; label: string }> = {
+    Todo: { style: "bg-slate-400", label: "To do" },
+    InProgress: { style: "bg-blue-500 text-white", label: "In Progress" },
+    Done: { style: "bg-emerald-500 text-white", label: "Done" }
 }
 
 export default function ProjectDetails() {
@@ -37,6 +37,21 @@ export default function ProjectDetails() {
         }
         fetchProjectById(Number(id))
     }, [id])
+
+    const handleStatusChange = (taskId: TaskResponse["id"], newStatus: TaskResponse["status"]) => {
+        console.log("status change", taskId, newStatus) // remove once it works
+
+        setProject(prev =>
+            prev
+                ? {
+                      ...prev,
+                      tasks: prev.tasks?.map(t =>
+                          t.id === taskId ? { ...t, status: newStatus } : t
+                      ),
+                  }
+                : prev
+        )
+    }
 
     if (loading) {
         return <p>Loading...</p>
@@ -75,50 +90,64 @@ export default function ProjectDetails() {
                     <span className={`font-medium rounded-md px-3 py-1.5 ${projectStatus[project.status].style}`}>
                         {projectStatus[project.status].label}
                     </span>
-                    <Link to={`/projects/${project.id}/edit`}
-                        className="text-slate-500 hover:text-slate-700 p-1.5 border border-slate-200 rounded-md hover:border-slate-300 cursor-pointer">
-                        <Pencil className="h-4 w-4"/>
+                    <Link
+                        to={`/projects/${project.id}/edit`}
+                        className="text-slate-500 hover:text-slate-700 p-1.5 border border-slate-200 rounded-md hover:border-slate-300 cursor-pointer"
+                    >
+                        <Pencil className="h-4 w-4" />
                     </Link>
-                    <button 
-                        type="submit" onClick={handleDelete}
-                        className="text-red-500 hover:text-red-600 p-1.5 border border-slate-200 rounded-md hover:border-red-200 cursor-pointer">
+                    <button
+                        type="button"
+                        onClick={handleDelete}
+                        className="text-red-500 hover:text-red-600 p-1.5 border border-slate-200 rounded-md hover:border-red-200 cursor-pointer"
+                    >
                         <Trash2 className="h-4 w-4" />
                     </button>
                 </div>
             </div>
+
             <div className="flex justify-center py-4">
-                <Link 
-                    to="/tasks/new" 
-                    className=" text-white border border-green-500 bg-green-500 rounded-lg px-2 hover:border-green-600 hover:bg-green-600 transition-colors duration-300">
+                <Link
+                    to="/tasks/new"
+                    className="text-white border border-green-500 bg-green-500 rounded-lg px-2 hover:border-green-600 hover:bg-green-600 transition-colors duration-300"
+                >
                     New Task
                 </Link>
             </div>
-            
-            <div className="flex gap-4 p-6 overflow-x-auto">
-                {Object.entries(backlog).map(([status, value]) => (
-                    <div key={status} className="flex-1 min-w-80 flex flex-col gap-3">
-                        <div className="flex items-center gap-2 px-1">
-                            <h3 className="text-sm font-semibold text-slate-600">
-                                {value.label}
-                            </h3>
-                            <span className="text-xs text-slate-400">
-                                <p>({project.tasks?.filter(task => task.status === status).length})</p>
-                            </span>
-                        </div>
 
-                        {(project.tasks?.filter(task => task.status === status).length ?? 0) > 0 ? (
-                            <div className="flex flex-col gap-2">
-                                {project.tasks?.filter(task => task.status === status).map(task => (
-                                    <TaskCard key={task.id} task={task} />
-                                ))}
+            <div className="flex gap-4 p-6 overflow-x-auto">
+                {Object.entries(backlog).map(([status, value]) => {
+                    const columnTasks = project.tasks?.filter(task => task.status === status) ?? []
+
+                    return (
+                        <div key={status} className="flex-1 min-w-80 flex flex-col gap-3">
+                            <div className="flex items-center gap-2 px-1">
+                                <h3 className="text-sm font-semibold text-slate-600">
+                                    {value.label}
+                                </h3>
+                                <span className="text-xs text-slate-400">
+                                    ({columnTasks.length})
+                                </span>
                             </div>
-                        ) : (
-                            <div className="text-xs text-slate-300 border border-dashed border-slate-200 rounded-md p-3 text-center">
-                                No tasks
-                            </div>)
-                        }
-                    </div>
-                ))}
+
+                            {columnTasks.length > 0 ? (
+                                <div className="flex flex-col gap-2">
+                                    {columnTasks.map(task => (
+                                        <TaskCard
+                                            key={task.id}
+                                            task={task}
+                                            onStatusChange={handleStatusChange}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-xs text-slate-300 border border-dashed border-slate-200 rounded-md p-3 text-center">
+                                    No tasks
+                                </div>
+                            )}
+                        </div>
+                    )
+                })}
             </div>
         </div>
     )

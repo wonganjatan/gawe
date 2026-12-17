@@ -5,29 +5,35 @@ import { Link } from "react-router-dom"
 
 interface Props {
     task: TaskResponse
+    onStatusChange?: (taskId: TaskResponse["id"], status: TaskResponse["status"]) => void
 }
 
 const taskPriority: Record<NonNullable<Task["priority"]>, { style: string }> = {
-    Low: { style: "border-slate-300 bg-slate-300"},
-    Medium: { style: "border-amber-400 bg-amber-400" },
-    High: { style: "border-red-500 bg-red-500" }
+    Low: { style: "bg-slate-100 text-slate-600" },
+    Medium: { style: "bg-amber-50 text-amber-700" },
+    High: { style: "bg-red-50 text-red-700" }
 }
 
-export default function TaskCard({ task }: Props) {
+export default function TaskCard({ task, onStatusChange }: Props) {
     const [status, setStatus] = useState<TaskResponse["status"]>(task.status)
 
     const handleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
         const newStatus = e.target.value as Task["status"]
+        const previousStatus = status
+
         setStatus(newStatus)
+        onStatusChange?.(task.id, newStatus)
 
         try {
             await tasksApi.updateStatus(task.id, newStatus)
         } catch (error) {
             console.error(error)
-            setStatus(task.status)
+            setStatus(previousStatus)
+            onStatusChange?.(task.id, previousStatus)
         }
     }
-    return(
+
+    return (
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
             <div className="mb-2 flex items-center justify-between gap-2">
                 {task.priority ? (
