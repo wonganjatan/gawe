@@ -15,7 +15,6 @@ export default function SignUp() {
     const {
         register,
         handleSubmit,
-        watch,
         setError,
         formState: { errors, isSubmitting }
     } = useForm<SignUpForm>()
@@ -151,7 +150,7 @@ export default function SignUp() {
                             autoComplete="new-password"
                             {...register("confirmPassword", {
                                 required: "Confirm your password",
-                                validate: (value) => value === watch("password") || "Passwords do not match"
+                                validate: (value, formValues) => value === formValues.password || "Passwords do not match"
                             })}
                         />
                         {errors.confirmPassword && <p className={errorClass}>{errors.confirmPassword.message}</p>}
