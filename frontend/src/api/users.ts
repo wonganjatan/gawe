@@ -22,8 +22,8 @@ export const usersApi = {
 //     return response.data;
 //   },
 
-//   deleteUser: async (userId: number) => {
-//     const response = await axios.delete(`/users/${userId}`);
-//     return response.data;
-//   },
+  deleteUser: async (id: number) => {
+    const response = await axios.delete(`/users/${id}`);
+    return response.data;
+  },
 };
