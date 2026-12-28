@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import type { User } from "../types/User"
 
 interface Props {
@@ -22,9 +23,17 @@ export default function UserCard({ user }: Props) {
             <p className="text-sm text-slate-500">@{user.username}</p>
             <p className="truncate text-sm text-slate-600">{user.email}</p>
 
-            <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-400">
-                Joined {new Date(user.createdAt).toLocaleDateString()}
-            </p>
+            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                <p className="text-xs text-slate-400">
+                    Joined {new Date(user.createdAt).toLocaleDateString()}
+                </p>
+                <Link
+                    to={`/users/${user.id}`}
+                    className="text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"
+                >
+                    View details →
+                </Link>
+            </div>
         </div>
     )
 }
