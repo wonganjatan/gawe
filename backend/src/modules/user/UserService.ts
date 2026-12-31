@@ -16,4 +16,8 @@ export class UserService implements IUserService {
     async findById(id: number): Promise<UserResponse | null> {
         return await this.userRepository.findById(id)
     }
+
+    async delete(id: number): Promise<void> {
+        return await this.userRepository.delete(id)
+    }
 }
