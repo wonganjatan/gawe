@@ -36,4 +36,24 @@ export class UserController {
             })
         }
     }
+
+    async delete(req: Request, res: Response) {
+        const { id } = req.params
+
+        if (id == null) {
+            return res.status(400).json({ message: "Invalid user id" })
+        }
+
+        try {
+            await this.userService.delete(Number(id))
+
+            return res.status(204).send()
+        } catch (error) {
+            console.error(error)
+
+            return res.status(500).json({
+                message: `Failed to delete user ${id}`
+            })
+        }
+    }
 }
