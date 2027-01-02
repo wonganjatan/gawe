@@ -17,4 +17,8 @@ router.get("/users/:id", async (req, res) => {
     await userController.findById(req, res)
 })
 
+router.delete("/users/:id", async (req, res) => {
+    await userController.delete(req, res)
+})
+
 export default router;
